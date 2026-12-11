@@ -1,148 +1,241 @@
-<laravel-boost-guidelines>
-=== foundation rules ===
+# AGENTS.md — Technical Guide for AI Agents
 
-# Laravel Boost Guidelines
+This guide enables any AI agent to continue development on this Laravel project without friction.
 
-## Foundational Context
+---
 
-This application is a Laravel application running on PHP 8.3. Always use the APIs that match the installed major version of each package — do not assume a version.
+## Tech Stack & Versions
 
-Before relying on a package's API, confirm its installed version:
-- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
-- JS packages: check `package.json` for the installed versions.
+| Component | Version | Notes |
+|-----------|---------|-------|
+| **PHP** | 8.3.37 (ZTS, x64) | Portable in `.runtime/php/` |
+| **Composer** | 2.11.4 | Portable at `.runtime/composer.phar` |
+| **Laravel Framework** | 13.46.0 | Latest stable |
+| **Node.js** | 22.15.0+ | System global (for Vite/npm) |
+| **npm** | 12.2.3 | System global |
+| **SQLite** | 3.x | Default DB (`database/database.sqlite`) |
+| **Vite** | 6.x | Frontend bundler |
+| **Tailwind CSS** | 4.x | Via Vite plugin |
 
-## Skills Activation
+### Key Laravel Packages
+- `laravel/framework` ^13.0
+- `laravel/boost` ^2.11 (dev) — AI assistance, MCP, skills
+- `laravel/pint` ^1.32 — Code style
+- `laravel/pail` ^1.3 — Log viewer
+- `laravel/tinker` ^3.2 — REPL
+- `nunomaduro/collision` ^8.9 — Error handling
+- `phpunit/phpunit` ^12.5 — Testing
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
+### Frontend Packages (package.json)
+- `vite` ^6.x
+- `tailwindcss` ^4.x
+- `@tailwindcss/vite` ^4.x
+- `laravel-vite-plugin` ^1.2
 
-## Conventions
+---
 
-- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
-- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
-- Check for existing components to reuse before writing a new one.
+## Portable Runtime Commands (CRITICAL)
 
-## Verification Scripts
+**Always use the portable PHP/Composer from `.runtime/`** — never rely on global installations.
 
-- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+### PHP
+```powershell
+# Direct execution
+D:\probandolaravel\.runtime\php\php.exe artisan --version
+D:\probandolaravel\.runtime\php\php.exe artisan serve
+D:\probandolaravel\.runtime\php\php.exe artisan migrate
+D:\probandolaravel\.runtime\php\php.exe artisan test
+D:\probandolaravel\.runtime\php\php.exe artisan pint
+D:\probandolaravel\.runtime\php\php.exe artisan tinker --execute 'User::count();'
 
-## Application Structure & Architecture
+# Add to PATH for session (PowerShell)
+$env:PATH = "D:\probandolaravel\.runtime\php;D:\probandolaravel\.runtime;" + $env:PATH
+php artisan serve
+```
 
-- Stick to existing directory structure; don't create new base folders without approval.
-- Do not change the application's dependencies without approval.
+### Composer
+```powershell
+# Direct execution
+D:\probandolaravel\.runtime\php\php.exe D:\probandolaravel\.runtime\composer.phar install
+D:\probandolaravel\.runtime\php\php.exe D:\probandolaravel\.runtime\composer.phar update
+D:\probandolaravel\.runtime\php\php.exe D:\probandolaravel\.runtime\composer.phar require vendor/package
+D:\probandolaravel\.runtime\php\php.exe D:\probandolaravel\.runtime\composer.phar require --dev vendor/package
 
-## Frontend Bundling
+# With PATH set
+composer install
+composer update
+```
 
-- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+### Node/npm (system global — OK to use directly)
+```bash
+npm install
+npm run dev
+npm run build
+```
 
-## Documentation Files
+---
 
-- You must only create documentation files if explicitly requested by the user.
+## Project Conventions
 
-=== boost rules ===
+### Code Style
+- **PHP:** Laravel Pint (run `vendor/bin/pint --format agent` after changes)
+- **PHP 8.3 features:** Constructor property promotion, readonly classes, enums, typed properties
+- **Naming:** Descriptive names (`isRegisteredForDiscounts`, not `discount()`)
+- **Architecture:** Follow Laravel conventions — Controllers, Models, Services, Form Requests, Policies
 
-# Laravel Boost
+### Testing
+- **Framework:** PHPUnit (Pest available via Laravel)
+- **Command:** `php artisan test` or `vendor/bin/phpunit`
+- **Conventions:** Feature tests preferred, use factories, `php artisan make:test --phpunit Name`
+- **Run narrowest set:** `php artisan test --filter=TestName`
 
-## Tools
+### Git Workflow
+- **Branch:** `master` (main branch)
+- **Remote:** `origin` → `https://github.com/jltaboada/probando-laravel`
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`)
+- **Never commit:** `.runtime/`, `.env`, `vendor/`, `node_modules/`, `public/build/`
 
-- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
-- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
-- Use `database-schema` to inspect table structure before writing migrations or models.
-- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
-- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
+---
 
-## Searching Documentation (IMPORTANT)
+## Installed MCPs & Skills
 
-- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
-- Pass a `packages` array to scope results when you know which packages are relevant.
-- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
-- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
+### MCP Servers (configured in OpenCode)
+| MCP | Purpose | Status |
+|-----|---------|--------|
+| **context7** | Up-to-date library docs | ⚠️ Needs auth (`opencode mcp auth context7`) |
+| **laravel-boost** | Laravel-specific tools (DB, docs, errors) | ✅ Active |
 
-### Search Syntax
+### Skills (auto-loaded by Boost)
+| Skill | Domain | Path |
+|-------|--------|------|
+| `laravel-best-practices` | Backend PHP, Eloquent, security, performance | `.agents/skills/laravel-best-practices/` |
+| `tailwindcss-development` | Frontend UI, Tailwind v4 | `.agents/skills/tailwindcss-development/` |
+| `testing-best-practices` | Test design, Pest/PHPUnit | `.agents/skills/testing-best-practices/` |
+| `deploying-to-cloud` | Laravel Cloud deployment | `.agents/skills/deploying-to-cloud/` |
+| `infer-conventions` | Detect project conventions | `.agents/skills/infer-conventions/` |
+| `impeccable` | UI/UX design, critique, polish | `.agents/skills/impeccable/` |
 
-1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
-2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
-3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
-4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
+**Skill locations:** `.agents/skills/`, `.claude/skills/`, `.pi/skills/`
 
-## Project Rules
+---
 
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+## Common Workflows
 
-## Artisan
+### Starting Development
+```powershell
+# 1. Ensure portable PHP in PATH
+$env:PATH = "D:\probandolaravel\.runtime\php;D:\probandolaravel\.runtime;" + $env:PATH
 
-- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
-- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
-- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
+# 2. Install deps (if fresh clone)
+composer install
+npm install
 
-## Tinker
+# 3. Environment
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
 
-- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
-- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
-  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
+# 4. Start servers (two terminals)
+# Terminal 1: Backend
+php artisan serve
+# Terminal 2: Frontend
+npm run dev
+```
 
-=== php rules ===
+### Making Changes
+1. **Read relevant skill** for the domain (e.g., `laravel-best-practices` for backend)
+2. **Search docs** via `search-docs` (Boost) or `context7` for library APIs
+3. **Use Artisan generators:** `php artisan make:model|controller|migration|request|policy|test`
+4. **Run tests:** `php artisan test --filter=RelevantTest`
+5. **Format code:** `vendor/bin/pint --format agent`
+6. **Commit:** Conventional commit message
 
-# PHP
+### Adding Dependencies
+```powershell
+# PHP package
+composer require vendor/package
+composer require --dev vendor/package
 
-- Always use curly braces for control structures, even for single-line bodies.
-- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
-- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
-- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
-- Use array shape type definitions in PHPDoc blocks.
+# JS package
+npm install package-name
+npm install -D package-name
+```
 
-=== deployments rules ===
+### Database Operations
+```powershell
+php artisan migrate                    # Run migrations
+php artisan migrate:fresh --seed       # Reset + seed
+php artisan make:migration name        # New migration
+php artisan make:model Model -m        # Model + migration
+php artisan make:factory ModelFactory  # Factory
+php artisan make:seeder NameSeeder     # Seeder
+```
 
-# Deployment
+### Using Laravel Boost Tools (MCP)
+- `database-schema` — Inspect tables before writing migrations/models
+- `database-query` — Read-only queries for debugging
+- `search-docs` — Laravel/package documentation
+- `get-absolute-url` — Resolve full URLs
+- `browser-logs` — Recent browser errors
 
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
+---
 
-=== laravel/core rules ===
+## Project-Specific Notes
 
-# Do Things the Laravel Way
+### Database
+- **Default:** SQLite (`database/database.sqlite`)
+- **Migrations:** 3 initial (users, cache, jobs)
+- **User model:** `App\Models\User` with factory
 
-- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
-- If you're creating a generic PHP class, use `php artisan make:class`.
-- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+### Environment
+- `.env.example` committed, `.env` gitignored
+- `APP_KEY` must be generated (`php artisan key:generate`)
+- Configure `APP_URL`, `DB_CONNECTION`, mail, etc. in `.env`
 
-### Model Creation
+### Frontend
+- **Entry:** `resources/js/app.js`, `resources/css/app.css`
+- **Vite config:** `vite.config.js` (Laravel plugin + Tailwind)
+- **Build output:** `public/build/` (gitignored)
+- **Dev server:** `npm run dev` (Vite HMR)
 
-- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
+### Key Files for Agents
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | This file — always read first |
+| `README.md` | Project overview, setup |
+| `ROADMAP.md` | Task tracking with checkboxes |
+| `CHANGELOG.md` | Keep a Changelog format |
+| `boost.json` | Boost configuration |
+| `.mcp.json` | MCP server config (OpenCode) |
+| `opencode.json` | OpenCode config |
 
-## APIs & Eloquent Resources
+---
 
-- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+## Troubleshooting
 
-## URL Generation
+| Issue | Solution |
+|-------|----------|
+| `php` not found | Use full path: `.runtime\php\php.exe` or add to PATH |
+| `composer` not found | Use `.runtime\php\php.exe .runtime\composer.phar` |
+| Vite manifest error | Run `npm run build` or `npm run dev` |
+| DB locked | Delete `database/database.sqlite` and re-migrate |
+| Tests fail | Run `php artisan migrate:fresh --seed` first |
+| Context7 not working | Run `opencode mcp auth context7` in browser |
+| Port 8000 in use | `php artisan serve --port=8001` |
 
-- When generating links to other pages, prefer named routes and the `route()` function.
+---
 
-## Testing
+## Quick Reference: Artisan Commands
 
-- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
-- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
-- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
-
-=== pint/core rules ===
-
-# Laravel Pint Code Formatter
-
-- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
-
-=== phpunit/core rules ===
-
-# PHPUnit
-
-- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
-- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
-- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
-
-## Running Tests
-
-- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
-- Rerun a test after each change to it.
-- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
-
-</laravel-boost-guidelines>
+```bash
+php artisan list                    # All commands
+php artisan route:list              # Routes
+php artisan route:list --method=GET # Filter
+php artisan config:show app.name    # Config value
+php artisan make:model Model -mcr   # Model, migration, controller, resource
+php artisan make:request Name       # Form request
+php artisan make:policy Name --model=Model
+php artisan test --compact          # Compact output
+php artisan test --filter=Name      # Single test
+php artisan pint --format agent     # Fix style
+```

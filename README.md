@@ -1,58 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Probando Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A modern Laravel web application with a fully portable development environment.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Node.js** 22+ (for frontend tooling)
+- **Git** (for version control)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**No global PHP or Composer required** — everything runs from the portable `.runtime/` directory.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Quick Start
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/jltaboada/probando-laravel.git
+cd probando-laravel
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install frontend dependencies
 
-## Contributing
+```bash
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Start development server
 
-## Code of Conduct
+**Windows (PowerShell):**
+```powershell
+# Add portable PHP to PATH for this session
+$env:PATH = "D:\probandolaravel\.runtime\php;D:\probandolaravel\.runtime;" + $env:PATH
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Or use the Composer script (if configured):**
+```bash
+composer run dev
+```
 
-## Security Vulnerabilities
+The application will be available at `http://localhost:8000`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Portable Runtime (`.runtime/`)
+
+This project includes a fully self-contained PHP 8.3 + Composer environment in `.runtime/`:
+
+- **PHP 8.3.37** (Thread Safe, x64) — Windows official build from php.net
+- **Composer 2.11.4** — `composer.phar`
+- **Extensions enabled:** `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `pdo_mysql`, `zip`, `xml`, `bcmath`, `ctype`, `tokenizer`, `zip`, `zlib`
+
+### Using portable PHP/Composer directly
+
+```bash
+# PHP
+.runtime\php\php.exe artisan --version
+
+# Composer
+.runtime\php\php.exe .runtime\composer.phar install
+
+# Or add to PATH for the session (PowerShell)
+$env:PATH = ".\.runtime\php;.\.runtime;" + $env:PATH
+php artisan serve
+```
+
+## Installed Packages
+
+### Laravel Ecosystem
+- **Laravel Framework** 13.x
+- **Laravel Boost** (dev) — AI-assisted development with MCP, skills, and guidelines
+- **Laravel Pint** — Code style
+- **Laravel Pail** — Log viewer
+- **Laravel Tinker** — REPL
+
+### Development Tools
+- **PHPUnit** 12.x — Testing
+- **Pest** — Testing (via Laravel)
+- **Vite** — Frontend bundling
+- **Tailwind CSS** — Styling (via Vite)
+
+### AI / Agent Tools
+- **Context7 MCP** — Up-to-date library documentation
+- **Impeccable** — UI/UX design and critique skill
+- **Laravel Boost Skills:** `deploying-to-cloud`, `infer-conventions`, `laravel-best-practices`, `tailwindcss-development`, `testing-best-practices`
+
+## Project Structure
+
+```
+probando-laravel/
+├── .runtime/              # Portable PHP + Composer (NOT in git)
+├── .agents/               # Agent skills (Impeccable, Laravel Boost)
+├── .claude/               # Claude Code agents/skills
+├── .pi/                   # Pi Coding Agent skills
+├── app/                   # Application code
+├── bootstrap/             # Framework bootstrap
+├── config/                # Configuration files
+├── database/              # Migrations, factories, seeders
+├── public/                # Web root
+├── resources/             # Views, CSS, JS
+├── routes/                # Route definitions
+├── storage/               # Logs, cache, sessions
+├── tests/                 # PHPUnit/Pest tests
+├── vendor/                # Composer dependencies (NOT in git)
+├── .env.example           # Environment template
+├── .gitignore
+├── AGENTS.md              # Agent guidelines
+├── CHANGELOG.md           # Keep a Changelog format
+├── composer.json
+├── composer.lock
+├── package.json
+├── phpunit.xml
+├── README.md
+├── ROADMAP.md
+└── vite.config.js
+```
+
+## Environment Configuration
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+cp .env.example .env
+# Edit .env with your settings
+```
+
+Key settings:
+- `APP_KEY` — Run `php artisan key:generate` to set
+- `DB_CONNECTION` — Default: `sqlite` (file: `database/database.sqlite`)
+- `APP_URL` — Your local/production URL
+
+## Available Commands
+
+```bash
+# Laravel
+php artisan list                    # All artisan commands
+php artisan serve                   # Dev server
+php artisan migrate                 # Run migrations
+php artisan test                    # Run tests
+php artisan pint                    # Fix code style
+php artisan boost:install           # Re-run Boost setup
+
+# Frontend
+npm run dev                         # Vite dev server
+npm run build                       # Production build
+
+# Composer (portable)
+php .runtime/composer.phar install
+php .runtime/composer.phar update
+```
+
+## Deployment
+
+Configured for **Laravel Cloud** (recommended) via `deploying-to-cloud` skill.
+
+Other options:
+- Docker (create `Dockerfile` using `.runtime/php` as base)
+- Traditional VPS with PHP-FPM + Nginx
+- Shared hosting with PHP 8.3+
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT License — see `LICENSE` file (add one if needed).
